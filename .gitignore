@@ -1,4 +1,6 @@
 .venv/
+.venv312/
+db.sqlite3
 venv/
 __pycache__/
 *.py[cod]
