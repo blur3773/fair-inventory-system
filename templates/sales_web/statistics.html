@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<h1>Статистика продаж</h1>
+<p>Активных продаж: {{ summary.sales_count }} · Продано: {{ summary.sold }} шт. · Выручка: {{ summary.revenue|floatformat:2 }} ₽</p>
+<h2 class="h4">Выручка продавцов</h2>
+<ul>{% for seller in by_seller %}<li>{{ seller.name }} — {{ seller.revenue|floatformat:2 }} ₽</li>{% empty %}<li>Данных нет.</li>{% endfor %}</ul>
+{% endblock %}

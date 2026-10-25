@@ -1,0 +1,4 @@
+body { background: #f7f9f8; color: #24352b; }
+.hero { background: #e5f1e8; position: relative; }
+.hero-icon { width: 72px; height: 72px; float: right; }
+.card { border-color: #d7e3db; }

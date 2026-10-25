@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Наличие{% endblock %}
+{% block content %}
+<h1>Товары в наличии</h1>
+<form class="row g-2 my-3" method="get">
+  <div class="col-auto"><label class="col-form-label" for="quantity">Нужно штук</label></div>
+  <div class="col-auto"><input class="form-control" type="number" min="1" id="quantity" name="quantity" value="{{ quantity }}"></div>
+  <div class="col-auto"><button class="btn btn-primary">Найти</button></div>
+</form>
+<ul>{% for product in products %}<li><a href="{% url 'products:detail' product.id %}">{{ product.name }}</a> — {{ product.stand }}</li>{% empty %}<li>Подходящих товаров нет.</li>{% endfor %}</ul>
+{% endblock %}

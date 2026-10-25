@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<h1>{{ product.name }}</h1>
+<p>Продавец: {{ product.seller_name }} · {{ product.seller_contact }}</p>
+<p>Стенд: {{ product.stand }}</p>
+<p>Цена: {{ product.unit_price|floatformat:2 }} ₽</p>
+<p>Исходное количество: {{ product.total_quantity }} шт. · Продано: {{ product.sold }} шт.</p>
+<p>Остаток: {{ product.remaining }} шт.</p>
+<a href="{% url 'products:list' %}">← К списку товаров</a>
+{% endblock %}

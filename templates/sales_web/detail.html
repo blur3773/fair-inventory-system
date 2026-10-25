@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Продажа {{ sale.id }}{% endblock %}
+{% block content %}
+<h1>Продажа № {{ sale.id }}</h1>
+<p>Товар: {{ sale.product_name }} · Продавец: {{ sale.seller_name }}</p>
+<p>Дата: {{ sale.sale_date }} · Количество: {{ sale.quantity }} шт.</p>
+<p>Выручка: {{ sale.revenue|floatformat:2 }} ₽</p>
+<p>Статус: {% include "sales_web/includes/status.html" %}</p>
+<a href="{% url 'sales_web:list' %}">← К продажам</a>
+{% endblock %}

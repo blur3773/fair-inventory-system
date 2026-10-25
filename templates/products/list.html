@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Товары{% endblock %}
+{% block content %}
+<h1>Товары</h1>
+<div class="row g-3 mt-2">
+  {% for product in products %}
+  <div class="col-md-6">{% include "products/includes/product_card.html" %}</div>
+  {% empty %}<p>Товаров пока нет.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Продажи{% endblock %}
+{% block content %}
+<h1>Продажи</h1>
+<div class="list-group mt-3">
+{% for sale in sales %}
+<a class="list-group-item list-group-item-action" href="{% url 'sales_web:detail' sale.id %}">{{ sale.sale_date }} · {{ sale.product_name }} · {{ sale.quantity }} шт. · {% include "sales_web/includes/status.html" %}</a>
+{% empty %}<p>Продаж пока нет.</p>{% endfor %}
+</div>
+{% endblock %}

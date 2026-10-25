@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<div class="hero p-5 rounded-4">
+  <img class="hero-icon" src="{% static 'img/market.svg' %}" alt="Ярмарка">
+  <h1>Система учёта товаров на ярмарке</h1>
+  <p class="lead">Товары, продавцы, продажи и остатки в одном месте.</p>
+  <a class="btn btn-primary" href="{% url 'products:list' %}">Посмотреть товары</a>
+</div>
+{% endblock %}

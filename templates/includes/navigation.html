@@ -1,0 +1,11 @@
+<nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'homepage:index' %}">Ярмарка</a>
+    <div class="navbar-nav flex-row gap-3">
+      <a class="nav-link" href="{% url 'products:list' %}">Товары</a>
+      <a class="nav-link" href="{% url 'products:available' %}">Наличие</a>
+      <a class="nav-link" href="{% url 'sales_web:list' %}">Продажи</a>
+      <a class="nav-link" href="{% url 'sales_web:statistics' %}">Статистика</a>
+    </div>
+  </div>
+</nav>
