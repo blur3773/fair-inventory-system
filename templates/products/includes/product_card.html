@@ -1,6 +1,6 @@
 <article class="card h-100 shadow-sm">
   <div class="card-body">
-    <h2 class="h5 card-title"><a href="{% url 'products:detail' product.id %}">{{ product.name|title }}</a></h2>
+    <h2 class="h5 card-title"><a href="{{ product.get_absolute_url }}">{{ product.name|title }}</a></h2>
     <p class="mb-1">{{ product.stand }} · {{ product.seller.name }}</p>
     <p class="mb-1">Цена: {{ product.unit_price|floatformat:2 }} ₽</p>
     <p class="mb-0">Остаток: {{ product.remaining }} шт.</p>

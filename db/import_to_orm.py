@@ -20,13 +20,13 @@ def main():
     try:
         with transaction.atomic():
             for row in source.execute("SELECT * FROM sellers"):
-                Seller.objects.update_or_create(
+                Seller.objects.get_or_create(
                     pk=row["id"], defaults={
                         "name": row["name"], "contact": row["contact"],
                     },
                 )
             for row in source.execute("SELECT * FROM products"):
-                Product.objects.update_or_create(
+                Product.objects.get_or_create(
                     pk=row["id"], defaults={
                         "name": row["name"],
                         "seller_id": row["seller_id"],
@@ -36,13 +36,14 @@ def main():
                     },
                 )
             for row in source.execute("SELECT * FROM sales"):
-                Sale.objects.update_or_create(
+                Sale.objects.get_or_create(
                     pk=row["id"], defaults={
                         "product_id": row["product_id"],
                         "quantity": row["quantity"],
                         "sale_date": row["sale_date"],
                         "revenue": row["revenue"],
-                        "is_cancelled": bool(row["is_cancelled"]),
+                        "status": (Sale.Status.CANCELLED if row["is_cancelled"]
+                                   else Sale.Status.ACTIVE),
                     },
                 )
     finally:

@@ -1,13 +1,14 @@
 """Веб-страницы продаж, получающие данные через Django ORM."""
 
-from datetime import date as date_type
-
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, F, Q, Sum
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from products.models import Seller
 
+from .forms import SaleFilterForm, SaleForm
 from .models import Sale
 
 
@@ -24,35 +25,28 @@ def sale_list(request):
         product_name=F("product__name"),
         seller_name=F("product__seller__name"),
     )
-    status = request.GET.get("status", "all")
-    if status == "active":
-        sales = sales.filter(is_cancelled=False)
-    elif status == "cancelled":
-        sales = sales.filter(is_cancelled=True)
-    query = request.GET.get("q", "").strip()
-    if query:
-        sales = sales.filter(
-            Q(product__name__icontains=query)
-            | Q(product__seller__name__icontains=query)
-        )
-    sale_date = request.GET.get("date", "").strip()
-    if sale_date:
-        try:
-            date_type.fromisoformat(sale_date)
-        except ValueError:
-            sale_date = ""
-        else:
-            sales = sales.filter(sale_date=sale_date)
-    sort = request.GET.get("sort", "date_desc")
-    if sort not in SORT_FIELDS:
-        sort = "date_desc"
+    form = SaleFilterForm(request.GET or None)
+    sort = "date_desc"
+    if form.is_valid():
+        data = form.cleaned_data
+        if data["status"] and data["status"] != "all":
+            sales = sales.filter(status=data["status"])
+        if data["q"]:
+            sales = sales.filter(
+                Q(product__name__icontains=data["q"])
+                | Q(product__seller__name__icontains=data["q"])
+            )
+        if data["date"]:
+            sales = sales.filter(sale_date=data["date"])
+        if data["product"]:
+            sales = sales.filter(product=data["product"])
+        sort = data["sort"] or "date_desc"
     sales = sales.order_by(*SORT_FIELDS[sort])
     page = Paginator(sales, 10).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
     return render(request, "sales_web/list.html", {
-        "sales": page, "page": page, "status": status,
-        "query": query, "date": sale_date, "sort": sort,
+        "sales": page, "page": page, "form": form,
         "page_query": params.urlencode(),
     })
 
@@ -68,8 +62,43 @@ def sale_detail(request, sale_id):
     return render(request, "sales_web/detail.html", {"sale": sale})
 
 
+def sale_create(request):
+    form = SaleForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        with transaction.atomic():
+            if form.is_valid():
+                sale = form.save()
+                return redirect("sales_web:detail", sale_id=sale.pk)
+    return render(request, "sales_web/form.html", {
+        "form": form, "heading": "Новая продажа",
+    })
+
+
+def sale_update(request, sale_id):
+    sale = get_object_or_404(Sale.objects.counted(), pk=sale_id)
+    form = SaleForm(
+        request.POST if request.method == "POST" else None,
+        instance=sale,
+    )
+    if request.method == "POST":
+        with transaction.atomic():
+            if form.is_valid():
+                form.save()
+                return redirect("sales_web:detail", sale_id=sale.pk)
+    return render(request, "sales_web/form.html", {
+        "form": form, "heading": f"Изменить продажу №{sale.pk}",
+    })
+
+
+@require_POST
+def sale_cancel(request, sale_id):
+    sale = get_object_or_404(Sale, pk=sale_id)
+    sale.cancel()
+    return redirect("sales_web:detail", sale_id=sale.pk)
+
+
 def statistics(request):
-    active = Sale.objects.filter(is_cancelled=False)
+    active = Sale.objects.counted()
     summary = active.aggregate(
         sales_count=Count("id"), sold=Sum("quantity", default=0),
         revenue=Sum("revenue", default=0),
@@ -77,7 +106,7 @@ def statistics(request):
     by_seller = Seller.objects.annotate(
         revenue=Sum(
             "products__sales__revenue",
-            filter=Q(products__sales__is_cancelled=False), default=0,
+            filter=~Q(products__sales__status="cancelled"), default=0,
         ),
     ).values("name", "revenue").order_by("-revenue", "name")
     return render(request, "sales_web/statistics.html", {

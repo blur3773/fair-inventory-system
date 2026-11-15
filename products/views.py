@@ -9,7 +9,7 @@ from .models import Product
 def with_stock(queryset):
     return queryset.annotate(
         sold=Sum(
-            "sales__quantity", filter=Q(sales__is_cancelled=False),
+            "sales__quantity", filter=~Q(sales__status="cancelled"),
             default=0,
         ),
     ).annotate(remaining=F("total_quantity") - F("sold"))
@@ -31,6 +31,13 @@ def product_list(request):
 def product_detail(request, product_id):
     product = get_object_or_404(
         with_stock(Product.objects.select_related("seller")), pk=product_id,
+    )
+    return render(request, "products/detail.html", {"product": product})
+
+
+def product_detail_by_slug(request, slug):
+    product = get_object_or_404(
+        with_stock(Product.objects.select_related("seller")), slug=slug,
     )
     return render(request, "products/detail.html", {"product": product})
 

@@ -6,5 +6,11 @@
 <p>Дата: {{ sale.sale_date }} · Количество: {{ sale.quantity }} шт.</p>
 <p>Выручка: {{ sale.revenue|floatformat:2 }} ₽</p>
 <p>Статус: {% include "sales_web/includes/status.html" %}</p>
+{% if sale.status != 'cancelled' %}
+<a class="btn btn-outline-primary" href="{% url 'sales_web:edit' sale.id %}">Изменить</a>
+<form method="post" action="{% url 'sales_web:cancel' sale.id %}" class="d-inline">
+  {% csrf_token %}<button class="btn btn-outline-danger" onclick="return confirm('Отменить продажу?')">Отменить продажу</button>
+</form>
+{% endif %}
 <a href="{% url 'sales_web:list' %}">← К продажам</a>
 {% endblock %}

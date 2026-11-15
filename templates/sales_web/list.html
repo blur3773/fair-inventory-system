@@ -2,12 +2,15 @@
 {% block title %}Продажи{% endblock %}
 {% block content %}
 <h1>Продажи</h1>
+<a class="btn btn-success" href="{% url 'sales_web:create' %}">Добавить продажу</a>
 <form method="get" class="row g-2 my-3">
-  <div class="col-auto"><input class="form-control" name="q" value="{{ query }}" placeholder="Товар или продавец"></div>
-  <div class="col-auto"><input class="form-control" type="date" name="date" value="{{ date }}"></div>
-  <div class="col-auto"><select class="form-select" name="status"><option value="all">Все</option><option value="active" {% if status == 'active' %}selected{% endif %}>Активные</option><option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Отменённые</option></select></div>
-  <div class="col-auto"><select class="form-select" name="sort"><option value="date_desc">Новые</option><option value="date_asc" {% if sort == 'date_asc' %}selected{% endif %}>Старые</option><option value="quantity" {% if sort == 'quantity' %}selected{% endif %}>По количеству</option></select></div>
+  <div class="col-auto">{{ form.q.label_tag }}{{ form.q }}</div>
+  <div class="col-auto">{{ form.date.label_tag }}{{ form.date }}</div>
+  <div class="col-auto">{{ form.product.label_tag }}{{ form.product }}</div>
+  <div class="col-auto">{{ form.status.label_tag }}{{ form.status }}</div>
+  <div class="col-auto">{{ form.sort.label_tag }}{{ form.sort }}</div>
   <div class="col-auto"><button class="btn btn-primary">Применить</button></div>
+  {% if form.errors %}<div class="text-danger">{{ form.errors }}</div>{% endif %}
 </form>
 <div class="list-group mt-3">
 {% for sale in sales %}
