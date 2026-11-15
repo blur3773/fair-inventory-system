@@ -2,9 +2,21 @@
 {% block title %}Продажи{% endblock %}
 {% block content %}
 <h1>Продажи</h1>
+<form method="get" class="row g-2 my-3">
+  <div class="col-auto"><input class="form-control" name="q" value="{{ query }}" placeholder="Товар или продавец"></div>
+  <div class="col-auto"><input class="form-control" type="date" name="date" value="{{ date }}"></div>
+  <div class="col-auto"><select class="form-select" name="status"><option value="all">Все</option><option value="active" {% if status == 'active' %}selected{% endif %}>Активные</option><option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Отменённые</option></select></div>
+  <div class="col-auto"><select class="form-select" name="sort"><option value="date_desc">Новые</option><option value="date_asc" {% if sort == 'date_asc' %}selected{% endif %}>Старые</option><option value="quantity" {% if sort == 'quantity' %}selected{% endif %}>По количеству</option></select></div>
+  <div class="col-auto"><button class="btn btn-primary">Применить</button></div>
+</form>
 <div class="list-group mt-3">
 {% for sale in sales %}
 <a class="list-group-item list-group-item-action" href="{% url 'sales_web:detail' sale.id %}">{{ sale.sale_date }} · {{ sale.product_name }} · {{ sale.quantity }} шт. · {% include "sales_web/includes/status.html" %}</a>
 {% empty %}<p>Продаж пока нет.</p>{% endfor %}
 </div>
+{% if page.has_other_pages %}<nav class="mt-3" aria-label="Страницы продаж">
+  {% if page.has_previous %}<a href="?{{ page_query }}&page={{ page.previous_page_number }}">← Назад</a>{% endif %}
+  <span class="mx-2">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{{ page_query }}&page={{ page.next_page_number }}">Вперёд →</a>{% endif %}
+</nav>{% endif %}
 {% endblock %}

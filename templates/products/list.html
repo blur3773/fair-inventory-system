@@ -2,6 +2,10 @@
 {% block title %}Товары{% endblock %}
 {% block content %}
 <h1>Товары</h1>
+<form method="get" class="row g-2 my-3">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ query }}" placeholder="Товар или продавец"></div>
+  <div class="col-auto"><button class="btn btn-primary">Найти</button></div>
+</form>
 <div class="row g-3 mt-2">
   {% for product in products %}
   <div class="col-md-6">{% include "products/includes/product_card.html" %}</div>
