@@ -29,6 +29,13 @@ def fair_data(db):
     return product
 
 
+@pytest.fixture
+def operator(db):
+    return get_user_model().objects.create_user(
+        "operator", password="test-password",
+    )
+
+
 def test_web_pages_and_missing_records(fair_data):
     client = Client()
     for path in ("/", "/products/", "/products/1/", "/sales/",
@@ -77,8 +84,9 @@ def test_pr9_orm_examples(fair_data):
     assert examples["15_first_page"].paginator.count == 1
 
 
-def test_pr11_sale_create_edit_cancel(fair_data):
+def test_pr11_sale_create_edit_cancel(fair_data, operator):
     client = Client(enforce_csrf_checks=True)
+    client.force_login(operator)
     assert client.get("/sales/new/").status_code == 200
     data = {
         "product": fair_data.pk, "quantity": 4,
@@ -106,11 +114,12 @@ def test_pr11_sale_create_edit_cancel(fair_data):
     assert client.post(cancel_url, HTTP_X_CSRFTOKEN=csrf).status_code == 302
     sale.refresh_from_db()
     assert sale.status == Sale.Status.CANCELLED
-    assert Client().get(edit_url).status_code == 404
+    assert client.get(edit_url).status_code == 404
 
 
-def test_pr11_validation_and_filter_errors(fair_data):
+def test_pr11_validation_and_filter_errors(fair_data, operator):
     client = Client()
+    client.force_login(operator)
     assert "Обязательное поле" in client.post(
         "/sales/new/", {},
     ).content.decode()

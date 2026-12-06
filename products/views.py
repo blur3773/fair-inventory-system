@@ -1,7 +1,10 @@
 """Веб-страницы товаров, получающие данные через Django ORM."""
 
 from django.db.models import F, Q, Sum
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import render
+from django.views.generic import DetailView
+
+from fairsite.utils import DataMixin
 
 from .models import Product
 
@@ -28,18 +31,20 @@ def product_list(request):
     })
 
 
-def product_detail(request, product_id):
-    product = get_object_or_404(
-        with_stock(Product.objects.select_related("seller")), pk=product_id,
-    )
-    return render(request, "products/detail.html", {"product": product})
+class ProductDetailView(DataMixin, DetailView):
+    model = Product
+    template_name = "products/detail.html"
+    context_object_name = "product"
+    pk_url_kwarg = "product_id"
 
+    def get_queryset(self):
+        return with_stock(super().get_queryset().select_related("seller"))
 
-def product_detail_by_slug(request, slug):
-    product = get_object_or_404(
-        with_stock(Product.objects.select_related("seller")), slug=slug,
-    )
-    return render(request, "products/detail.html", {"product": product})
+    def get_context_data(self, **kwargs):
+        return self.get_mixin_context(
+            super().get_context_data(**kwargs),
+            title=f"Товар: {self.object.name}",
+        )
 
 
 def available(request):
@@ -54,5 +59,3 @@ def available(request):
     return render(request, "products/available.html", {
         "products": products, "quantity": quantity,
     })
-
-# Create your views here.

@@ -6,6 +6,13 @@
       <a class="nav-link" href="{% url 'products:available' %}">Наличие</a>
       <a class="nav-link" href="{% url 'sales_web:list' %}">Продажи</a>
       <a class="nav-link" href="{% url 'sales_web:statistics' %}">Статистика</a>
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}<button class="btn btn-outline-light" type="submit">Выйти ({{ user.username }})</button>
+      </form>
+      {% else %}
+      <a class="nav-link" href="{% url 'login' %}">Войти</a>
+      {% endif %}
     </div>
   </div>
 </nav>

@@ -1,6 +1,7 @@
 
 """Продажи товаров ярмарки в Django ORM."""
 
+from django.conf import settings
 from django.db import models
 
 from products.models import Product
@@ -24,6 +25,11 @@ class Sale(models.Model):
     product = models.ForeignKey(
         Product, on_delete=models.PROTECT, related_name="sales",
         verbose_name="товар",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        related_name="fair_sales", null=True, blank=True,
+        verbose_name="автор продажи",
     )
     quantity = models.PositiveIntegerField("количество")
     sale_date = models.DateField("дата продажи")
