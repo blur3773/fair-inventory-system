@@ -42,6 +42,7 @@ def test_routes_use_cbv():
 
 def test_pagination_filters_context_and_titles(records):
     client = Client()
+    client.force_login(records[0])
     response = client.get(
         "/sales/?q=Тестовый&status=active&sort=date_asc&page=2",
     )

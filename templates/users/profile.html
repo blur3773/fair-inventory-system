@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Логин: {{ profile.username }}</p>
+<p>Имя: {{ profile.name|default:profile.username }}</p>
+<p>Электронная почта: {{ profile.email|default:"Не указана" }}</p>
+<a class="btn btn-primary" href="{% url 'users:profile_edit' profile.pk %}">Изменить профиль</a>
+<a class="btn btn-outline-primary" href="{% url 'users:password_change' %}">Изменить пароль</a>
+{% endblock %}

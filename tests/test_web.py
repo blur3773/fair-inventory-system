@@ -36,8 +36,10 @@ def operator(db):
     )
 
 
-def test_web_pages_and_missing_records(fair_data):
+def test_web_pages_and_missing_records(fair_data, operator):
     client = Client()
+    client.force_login(operator)
+    Sale.objects.filter(pk=1).update(created_by=operator)
     for path in ("/", "/products/", "/products/1/", "/sales/",
                  "/sales/1/", "/sales/statistics/"):
         assert client.get(path).status_code == 200

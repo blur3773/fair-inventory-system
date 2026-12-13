@@ -6,9 +6,11 @@
 <p>Выручка: {{ sale.revenue|floatformat:2 }} ₽</p>
 <p>Автор: {{ sale.created_by|default:"Не указан (старая запись)" }}</p>
 <p>Статус: {% include "sales_web/includes/status.html" %}</p>
-{% if sale.status != 'cancelled' and user.is_authenticated %}
-{% if user.is_staff or sale.created_by_id == user.id %}
+{% if sale.status == 'active' %}
+{% if perms.sales_web.change_sale or sale.created_by_id == user.id %}
 <a class="btn btn-outline-primary" href="{% url 'sales_web:edit' sale.id %}">Изменить</a>
+{% endif %}
+{% if perms.sales_web.cancel_sale or sale.created_by_id == user.id %}
 <form method="post" action="{% url 'sales_web:cancel' sale.id %}" class="d-inline">
   {% csrf_token %}<button class="btn btn-outline-danger" onclick="return confirm('Отменить продажу?')">Отменить продажу</button>
 </form>

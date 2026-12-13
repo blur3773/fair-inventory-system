@@ -47,11 +47,12 @@ class Sale(models.Model):
         verbose_name = "продажа"
         verbose_name_plural = "продажи"
         ordering = ("-sale_date", "-id")
+        permissions = [("cancel_sale", "Может отменять любые продажи")]
 
     def __str__(self):
         return f"Продажа №{self.pk}: {self.product.name}"
 
     def cancel(self):
-        if self.status != self.Status.CANCELLED:
+        if self.status == self.Status.ACTIVE:
             self.status = self.Status.CANCELLED
             self.save(update_fields=["status"])

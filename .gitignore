@@ -13,3 +13,4 @@ htmlcov/
 
 tmp/
 ~$*.docx
+sent_emails/

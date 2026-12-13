@@ -12,6 +12,7 @@ from fairsite.utils import DataMixin
 from products.models import Seller
 
 from .forms import SaleFilterForm, SaleForm
+from .access import accessible_sales
 from .models import Sale
 
 
@@ -22,7 +23,7 @@ SORT_FIELDS = {
 }
 
 
-class SaleListView(DataMixin, ListView):
+class SaleListView(LoginRequiredMixin, DataMixin, ListView):
     model = Sale
     template_name = "sales_web/list.html"
     context_object_name = "sales"
@@ -32,7 +33,7 @@ class SaleListView(DataMixin, ListView):
     extra_context = {"page_description": "Поиск и фильтрация продаж ярмарки"}
 
     def get_queryset(self):
-        sales = super().get_queryset().select_related(
+        sales = accessible_sales(self.request.user).select_related(
             "product", "product__seller",
         ).annotate(
             product_name=F("product__name"),
@@ -61,18 +62,18 @@ class SaleListView(DataMixin, ListView):
         context = super().get_context_data(**kwargs)
         return self.get_mixin_context(
             context, form=self.filter_form,
-            active_count=Sale.objects.active().count(),
+            active_count=accessible_sales(self.request.user).active().count(),
         )
 
 
-class SaleDetailView(DataMixin, DetailView):
+class SaleDetailView(LoginRequiredMixin, DataMixin, DetailView):
     model = Sale
     template_name = "sales_web/detail.html"
     context_object_name = "sale"
     pk_url_kwarg = "sale_id"
 
     def get_queryset(self):
-        return super().get_queryset().select_related(
+        return accessible_sales(self.request.user).select_related(
             "product", "product__seller", "created_by",
         ).annotate(
             product_name=F("product__name"),
@@ -109,18 +110,13 @@ class SaleUpdateView(SaleFormMixin, UpdateView):
     pk_url_kwarg = "sale_id"
 
     def get_queryset(self):
-        sales = super().get_queryset().counted()
-        if not self.request.user.is_staff:
-            sales = sales.filter(created_by=self.request.user)
-        return sales
+        return accessible_sales(self.request.user, "change_sale").active()
 
 
-@require_POST
 @login_required
+@require_POST
 def sale_cancel(request, sale_id):
-    sales = Sale.objects.all()
-    if not request.user.is_staff:
-        sales = sales.filter(created_by=request.user)
+    sales = accessible_sales(request.user, "cancel_sale").active()
     sale = get_object_or_404(sales, pk=sale_id)
     sale.cancel()
     return redirect("sales_web:detail", sale_id=sale.pk)
